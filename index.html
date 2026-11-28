@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goldie's Claw Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one arcade cabinet standing on violet carpet. sign on top, glass box with the claw and capsules,
+     control panel under it, then a shelf that fills with the capsules she has won. flat colour, thick ink outlines. */
+  --carpet:#3A1E6E;
+  --cab:#FF7A1A;
+  --trim:#FFD43B;
+  --glass:#EFE6FF;
+  --ink:#1C1238;
+  --red:#FF3B4E;
+  --paper:#FFFBEF;
+  --sign:"Titan One","Arial Rounded MT Bold","Arial Black",system-ui,sans-serif;
+  --hand:"Patrick Hand","Noteworthy","Bradley Hand","Comic Sans MS",cursive;
+  --s:46px;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:var(--hand);color:var(--ink);padding:14px 14px 22px;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  background:var(--carpet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round' opacity='.34'%3E%3Cpath stroke='%23FFD43B' d='M12 16l9 9'/%3E%3Cpath stroke='%2300B8C4' d='M58 10q8 6 2 14'/%3E%3Cpath stroke='%23FF5FA8' d='M30 58l10-4'/%3E%3Ccircle stroke='%23FF7A1A' cx='70' cy='62' r='5'/%3E%3Cpath stroke='%2322B573' d='M8 72l6 8 6-8'/%3E%3C/g%3E%3C/svg%3E")}
+.cab{max-width:380px;margin:0 auto;background:var(--cab);border:3.5px solid var(--ink);border-radius:26px 26px 10px 10px;
+  box-shadow:7px 7px 0 var(--ink);padding:12px;display:flex;flex-direction:column;gap:11px}
+
+.sign{background:var(--trim);border:3px solid var(--ink);border-radius:16px;padding:9px 14px 10px;position:relative;display:flex;flex-direction:column;gap:6px}
+.sign::before{content:"";position:absolute;inset:3px;border-radius:12px;pointer-events:none;
+  background:radial-gradient(circle,var(--paper) 2.6px,transparent 3.2px) 0 0/16px 16px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:7px;
+  animation:bulbs 1s steps(1) infinite}
+@keyframes bulbs{50%{opacity:.35}}
+h1{font-family:var(--sign);font-weight:400;font-size:clamp(22px,7vw,28px);line-height:1;text-wrap:balance;padding:4px 6px 0}
+.led{background:var(--ink);color:var(--trim);font-family:var(--sign);font-size:14px;letter-spacing:.6px;padding:6px 10px 5px;border-radius:7px;min-height:30px;margin:0 6px 4px;display:flex;align-items:center}
+
+.glass{position:relative;height:min(46vh,340px);min-height:250px;background:var(--glass);border:3.5px solid var(--ink);border-radius:12px;overflow:hidden;touch-action:none;cursor:ew-resize;
+  background-image:radial-gradient(circle,rgba(58,30,110,.16) 2px,transparent 2.6px);background-size:26px 26px}
+.rail{position:absolute;left:0;right:0;top:0;height:11px;background:var(--trim);border-bottom:3px solid var(--ink)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:14px;background:#C9B6F2;border-top:3px solid var(--ink)}
+.hole{position:absolute;left:6px;bottom:0;width:58px;height:17px;background:var(--ink);border-radius:9px 9px 0 0;z-index:1}
+.hole::after{content:"prizes";position:absolute;left:0;right:0;top:-21px;font-family:var(--sign);font-size:10.5px;letter-spacing:.6px;text-align:center;color:var(--ink);opacity:.6}
+.glare{position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(115deg,transparent 0 12%,rgba(255,255,255,.5) 12% 17%,transparent 17% 21%,rgba(255,255,255,.3) 21% 23%,transparent 23%)}
+.rig{position:absolute;left:0;top:0;width:0;height:0;z-index:4;will-change:transform}
+.cable{position:absolute;left:-2.5px;top:0;width:5px;background:var(--ink)}
+.head{position:absolute;left:-30px;width:60px;height:56px;overflow:visible}
+.cap{position:absolute;left:0;top:0;width:var(--s);height:var(--s);border-radius:50%;border:3px solid var(--ink);z-index:2;will-change:transform;
+  background:linear-gradient(180deg,var(--c) 0 46%,var(--ink) 46% 53%,#FFFFFF 53%)}
+.cap::after{content:"";position:absolute;left:17%;top:11%;width:26%;height:15%;background:rgba(255,255,255,.75);border-radius:50%;transform:rotate(-28deg)}
+.cap.gold{--c:#FFC21A;background:linear-gradient(180deg,#FFC21A 0 46%,var(--ink) 46% 53%,#FFE48A 53%);box-shadow:0 0 0 4px rgba(255,194,26,.45),0 0 22px 6px rgba(255,212,59,.9)}
+
+.panel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px}
+.door{width:62px;height:50px;background:var(--ink);border-radius:8px;position:relative;flex:none;overflow:hidden}
+.door::after{content:"";position:absolute;inset:5px;background:#5A3FA0;border-radius:4px;transform-origin:top;transition:transform .18s}
+.door.flap::after{transform:scaleY(.25)}
+.keys{display:flex;align-items:center;gap:10px}
+.key{width:50px;height:50px;background:var(--trim);border:3px solid var(--ink);border-radius:12px 12px 14px 14px;box-shadow:0 5px 0 var(--ink);
+  font-family:var(--sign);font-size:21px;color:var(--ink);cursor:pointer;touch-action:none}
+.grab{width:86px;height:64px;border-radius:50%;background:var(--red);border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);
+  font-family:var(--sign);font-size:17px;letter-spacing:.8px;color:var(--paper);cursor:pointer;text-shadow:1.5px 1.5px 0 var(--ink)}
+.key:active,.grab:active,.grab.down{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.grab:disabled{background:#B56A74;cursor:default}
+.key:focus-visible,.grab:focus-visible,.slot:focus-visible,.txt:focus-visible,.keep:focus-visible,.big:focus-visible{outline:3px dashed var(--paper);outline-offset:3px}
+
+.shelf{background:var(--ink);border-radius:10px;padding:9px 10px 10px;display:flex;flex-direction:column;gap:7px}
+.shelf p{color:var(--trim);font-family:var(--sign);font-size:12.5px;letter-spacing:.6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.txt{background:none;border:0;font:inherit;color:var(--paper);text-decoration:underline;cursor:pointer}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.slot{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,212,59,.45);background:none;padding:0;cursor:default;position:relative}
+.slot.full{border:2.5px solid var(--paper);cursor:pointer;background:linear-gradient(180deg,var(--c) 0 46%,var(--ink) 46% 54%,#fff 54%);animation:land .35s cubic-bezier(.3,1.8,.5,1)}
+.slot.full.gold{background:linear-gradient(180deg,#FFC21A 0 46%,var(--ink) 46% 54%,#FFE48A 54%);box-shadow:0 0 10px 2px rgba(255,212,59,.9)}
+@keyframes land{from{transform:scale(.2) translateY(-30px)}}
+
+.modal{position:fixed;inset:0;z-index:20;background:rgba(28,18,56,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+.big{position:relative;width:150px;height:150px;background:none;border:0;cursor:pointer;animation:rattle .9s ease-in-out infinite}
+.big b{position:absolute;left:0;width:150px;height:75px;border:4px solid var(--ink);transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s .2s}
+.big .top{top:0;background:var(--c);border-radius:75px 75px 0 0;border-bottom-width:6px}
+.big .top::after{content:"";position:absolute;left:22px;top:16px;width:36px;height:18px;background:rgba(255,255,255,.75);border-radius:50%;transform:rotate(-28deg)}
+.big .bot{top:75px;background:#fff;border-radius:0 0 75px 75px;border-top:0}
+.big.gold .bot{background:#FFE48A}
+.big.open{animation:none;pointer-events:none}
+.big.open .top{transform:translate(-34px,-70px) rotate(-32deg);opacity:0}
+.big.open .bot{transform:translate(20px,60px) rotate(14deg);opacity:0}
+@keyframes rattle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.hint{font-family:var(--sign);color:var(--trim);font-size:17px;letter-spacing:.6px}
+.card{width:min(100%,330px);background:var(--paper);border:3.5px solid var(--ink);box-shadow:7px 7px 0 var(--c);padding:16px 18px 18px;transform:rotate(-1.5deg);
+  display:flex;flex-direction:column;gap:10px;animation:pop .45s cubic-bezier(.3,1.7,.5,1);-webkit-user-select:text;user-select:text}
+@keyframes pop{from{transform:scale(.3) rotate(8deg);opacity:0}}
+.tag{font-family:var(--sign);font-size:12.5px;letter-spacing:.8px;color:var(--carpet)}
+.msg{font-size:clamp(24px,6.8vw,29px);line-height:1.12;text-wrap:balance}
+.keep{align-self:flex-start;font-family:var(--sign);font-size:15px;letter-spacing:.5px;background:var(--trim);color:var(--ink);border:3px solid var(--ink);
+  border-radius:11px;box-shadow:0 5px 0 var(--ink);padding:8px 16px 7px;cursor:pointer;margin-top:4px}
+.keep:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.sign::before,.big,.card,.slot.full{animation:none}}
+</style>
+</head>
+<body>
+<main class="cab">
+  <header class="sign">
+    <h1 id="title">Goldie's Claw Machine</h1>
+    <p class="led" id="led" aria-live="polite">everything in here is yours. go get it.</p>
+  </header>
+
+  <div class="glass" id="glass" aria-label="Claw machine. Drag left and right to move the claw.">
+    <div class="rail"></div><div class="floor"></div><div class="hole"></div>
+    <div class="rig" id="rig">
+      <div class="cable" id="cable"></div>
+      <svg class="head" id="head" viewBox="0 0 60 56" aria-hidden="true">
+        <g fill="none" stroke="#1C1238" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <path id="pl" d="M26 12L10 30l6 20"/><path id="pr" d="M34 12l16 18-6 20"/>
+        </g>
+        <rect x="19" y="0" width="22" height="16" rx="4" fill="#FFD43B" stroke="#1C1238" stroke-width="3"/>
+        <circle cx="30" cy="8" r="2.6" fill="#1C1238"/>
+      </svg>
+    </div>
+    <div class="glare"></div>
+  </div>
+
+  <div class="panel">
+    <div class="door" id="door" aria-hidden="true"></div>
+    <div class="keys">
+      <button class="key" id="left" type="button" aria-label="Move claw left">&#9664;</button>
+      <button class="grab" id="grab" type="button">GRAB</button>
+      <button class="key" id="right" type="button" aria-label="Move claw right">&#9654;</button>
+    </div>
+  </div>
+
+  <div class="shelf">
+    <p><span id="count">your prizes: 0 of 8</span><button class="txt" id="refill" type="button" hidden>refill the machine</button></p>
+    <div class="slots" id="slots"></div>
+  </div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-label="Your prize" hidden>
+  <button class="big" id="big" type="button" aria-label="Pop the capsule open"><b class="top"></b><b class="bot"></b></button>
+  <p class="hint" id="hint">tap to pop it open</p>
+  <div class="card" id="card" hidden>
+    <p class="tag" id="tag"></p>
+    <p class="msg" id="msg"></p>
+    <button class="keep" id="keep" type="button">keep it</button>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+/* ---------- make it yours ---------- */
+const CONFIG = {
+  herName: "Goldie",
+  notes: [
+    "fact: you are the prettiest person in every room. i've checked a lot of rooms.",
+    "i love you more than pizza. please understand how serious that is.",
+    "you, me, snacks, and nowhere to be. that's my perfect day.",
+    "reminder: you're doing better than you think you are.",
+    "i still get excited when your name pops up on my phone.",
+    "official ruling: you were right. about that thing. yes, that one.",
+    "one free kiss. redeemable immediately, or the second i see you."
+  ],
+  gold: "the gold one is you, goldie. out of everything in this whole machine, you're the prize i'd pick every single time. i love you."
+};
+
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), T=ms=>reduce?ms*.25:ms, wait=ms=>new Promise(r=>setTimeout(r,ms));
+const COLORS=['#FF4D5E','#22B573','#2F6BFF','#B14DFF','#00B8C4','#FF8A1A','#FF5FA8'];
+const TOTAL=CONFIG.notes.length+1, S=46, REST=46;
+const glass=$('glass'), rig=$('rig'), cable=$('cable'), head=$('head'), pl=$('pl'), pr=$('pr');
+$('title').textContent=(CONFIG.herName?CONFIG.herName+"'s":'Your')+' Claw Machine';
+let gw=300, gh=300, caps=[], got=[], busy=false, goldOut=false, current=null, finished=false;
+const claw={x:0,tx:0,y:REST,open:.3,sway:0};
+const led=t=>{ $('led').textContent=t; };
+
+/* ---------- sound ---------- */
+let ac=null;
+function audio(){ try{ if(!ac){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) ac=new AC(); } if(ac&&ac.state==='suspended') ac.resume(); }catch(e){} }
+function tone(f,d,type,vol,when,to){ if(!ac) return; try{ const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+(when||0);
+  o.type=type||'square'; o.frequency.setValueAtTime(f,t); if(to) o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(vol||.05,t); g.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.02); }catch(e){} }
+const sfx={ down(){ tone(520,.75,'sawtooth',.03,0,180); }, up(){ tone(180,.8,'sawtooth',.03,0,520); }, clunk(){ tone(110,.09,'square',.08); },
+  miss(){ tone(330,.18,'triangle',.09); tone(247,.3,'triangle',.09,.16); }, drop(){ tone(700,.25,'sine',.1,0,160); },
+  win(){ [659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.11,i*.09)); }, pop(){ tone(900,.08,'square',.06); tone(1400,.12,'sine',.09,.05); },
+  gold(){ [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.6,'triangle',.1,i*.1)); } };
+addEventListener('pointerup',audio,true); addEventListener('keydown',audio,true);
+
+/* ---------- capsules ---------- */
+function slots(){
+  const L=74, R=gw-10, by=gh-14-S/2, bx=i=>L+S/2+(R-L-S)*i/3, a=[];
+  for(let i=0;i<4;i++) a.push({x:bx(i),y:by});
+  for(let i=0;i<3;i++) a.push({x:(bx(i)+bx(i+1))/2,y:by-S*.8});
+  return a;
+}
+function build(){
+  caps.forEach(c=>c.el.remove()); caps=[]; got=[]; goldOut=false; finished=false;
+  const order=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5);
+  CONFIG.notes.forEach((n,i)=>{
+    const el=document.createElement('div'); el.className='cap'; el.style.setProperty('--c',COLORS[i]);
+    glass.insertBefore(el,rig);
+    caps.push({note:n,color:COLORS[i],slot:order[i],el,x:0,y:0,rot:Math.random()*50-25,held:false,gone:false,gold:false});
+  });
+  $('slots').innerHTML=''; for(let i=0;i<TOTAL;i++){ const b=document.createElement('button'); b.type='button'; b.className='slot'; b.disabled=true; b.setAttribute('aria-label','Empty prize slot'); $('slots').appendChild(b); }
+  $('count').textContent='your prizes: 0 of '+TOTAL; $('refill').hidden=true; $('grab').disabled=false;
+  $('title').textContent=(CONFIG.herName?CONFIG.herName+"'s":'Your')+' Claw Machine';
+  place();
+}
+function place(){
+  const s=slots();
+  caps.forEach(c=>{ if(c.held||c.gone||c.falling) return;
+    if(c.gold){ c.x=(74+gw-10)/2; c.y=gh-14-S/2; } else { c.x=s[c.slot].x; c.y=s[c.slot].y; } });
+}
+function layout(){
+  gw=glass.clientWidth; gh=glass.clientHeight;
+  if(!busy){ claw.x=clamp(claw.x||gw*.62,34,gw-28); claw.tx=claw.x; }
+  place();
+}
+
+/* ---------- motion ---------- */
+const easeIn=k=>k*k, easeIO=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+const bounce=k=>{ const n=7.5625,d=2.75; return k<1/d?n*k*k:k<2/d?n*(k-=1.5/d)*k+.75:k<2.5/d?n*(k-=2.25/d)*k+.9375:n*(k-=2.625/d)*k+.984375; };
+function tween(o,key,to,ms,ease){ return new Promise(res=>{ const from=o[key], t0=performance.now();
+  (function f(now){ const k=ms<=0?1:clamp((now-t0)/ms,0,1); o[key]=from+(to-from)*(ease?ease(k):k); if(k<1) requestAnimationFrame(f); else res(); })(t0); }); }
+function frame(){
+  if(!busy){ const prev=claw.x; claw.x+=(claw.tx-claw.x)*.2; claw.sway+=((prev-claw.x)*1.7-claw.sway)*.14; claw.sway=clamp(claw.sway,-13,13); }
+  else claw.sway*=.86;
+  rig.style.transform='translate3d('+claw.x+'px,0,0) rotate('+(reduce?0:claw.sway)+'deg)';
+  cable.style.height=(claw.y-18)+'px'; head.style.top=(claw.y-20)+'px';
+  const a=claw.open*24-7; pl.setAttribute('transform','rotate('+a+' 26 12)'); pr.setAttribute('transform','rotate('+(-a)+' 34 12)');
+  for(const c of caps){ if(c.gone) continue; if(c.held){ c.x=claw.x; c.y=claw.y+S*.62; }
+    c.el.style.transform='translate3d('+(c.x-S/2)+'px,'+(c.y-S/2)+'px,0) rotate('+c.rot+'deg)'; }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- the grab ---------- */
+const MISS=['so close. try again.','the claw believes in you.','a little to the side.','almost. line it up and go again.'];
+let misses=0;
+async function grab(){
+  if(busy||finished||!$('modal').hidden) return;
+  busy=true; $('grab').disabled=true; claw.tx=claw.x; led('going down...');
+  let t=null, best=1e9;
+  for(const c of caps){ if(c.gone||c.falling) continue; const d=Math.abs(c.x-claw.x)-(c.y<gh-14-S?7:0); if(d<best){ best=d; t=c; } }
+  if(best>S*.74) t=null;
+  await tween(claw,'open',1,T(160)); sfx.down();
+  if(t) tween(claw,'x',t.x,T(520),easeIO);
+  await tween(claw,'y',t?t.y-S*.6:gh-14-S*1.45,T(760),easeIn);
+  sfx.clunk(); await tween(claw,'open',t?.3:0,T(220));
+  if(t){ t.held=true; t.el.style.zIndex=3; }
+  await wait(T(160)); sfx.up();
+  await tween(claw,'y',REST,T(860),easeIO);
+  if(!t){ led(MISS[misses++%MISS.length]); sfx.miss(); await tween(claw,'open',.3,T(150)); busy=false; $('grab').disabled=false; claw.tx=claw.x; return; }
+  led('got one!');
+  await tween(claw,'x',34,T(Math.abs(claw.x-34)*4+220),easeIO);
+  await tween(claw,'open',1,T(180)); t.held=false; sfx.drop();
+  await tween(t,'y',gh+S,T(430),easeIn); t.gone=true; t.el.hidden=true;
+  $('door').classList.add('flap'); setTimeout(()=>$('door').classList.remove('flap'),400);
+  await wait(T(320)); tween(claw,'open',.3,T(200));
+  busy=false; claw.tx=claw.x; win(t);
+}
+function win(c){ got.push(c); c.no=got.length; c.gold?sfx.gold():sfx.win(); showPrize(c,false); }
+
+/* ---------- prize pop-up ---------- */
+function showPrize(c,already){
+  current=c; const m=$('modal'), big=$('big');
+  m.style.setProperty('--c',c.color); big.className='big'+(c.gold?' gold':''); big.hidden=already;
+  $('hint').hidden=already; $('hint').textContent=c.gold?'this one feels different. tap it.':'tap to pop it open';
+  $('card').hidden=!already; $('card').style.setProperty('--c',c.color);
+  $('tag').textContent=(c.gold?'the gold one':'prize')+' · no. '+c.no+' of '+TOTAL; $('msg').textContent=c.note;
+  $('keep').textContent=already?'put it back':'keep it';
+  m.hidden=false; (already?$('keep'):big).focus({preventScroll:true});
+}
+$('big').addEventListener('click',()=>{
+  $('big').classList.add('open'); sfx.pop(); $('hint').hidden=true;
+  if(current.gold) confetti(innerWidth/2,innerHeight*.4,reduce?24:170);
+  setTimeout(()=>{ $('big').hidden=true; $('card').hidden=false; $('keep').focus({preventScroll:true}); },T(380));
+});
+$('keep').addEventListener('click',()=>{
+  const c=current; $('modal').hidden=true; if(!c) return;
+  if(!c.shelved){ c.shelved=true;
+    const b=$('slots').children[c.no-1]; b.disabled=false; b.className='slot full'+(c.gold?' gold':''); b.style.setProperty('--c',c.color);
+    b.setAttribute('aria-label','Read prize '+c.no+' again'); b.addEventListener('click',()=>showPrize(c,true));
+    $('count').textContent='your prizes: '+got.length+' of '+TOTAL;
+    if(c.gold) finale(); else if(got.length===CONFIG.notes.length&&!goldOut) spawnGold(); else { led(got.length+' down. keep going.'); $('grab').disabled=false; }
+  }
+});
+async function spawnGold(){
+  goldOut=true; busy=true; led('wait. one more just appeared.');
+  const el=document.createElement('div'); el.className='cap gold'; glass.insertBefore(el,rig);
+  const c={note:CONFIG.gold,color:'#FFC21A',el,x:(74+gw-10)/2,y:-S,rot:-12,held:false,gone:false,gold:true,falling:true}; caps.push(c);
+  sfx.drop(); await tween(c,'y',gh-14-S/2,T(900),bounce); c.falling=false; sfx.win();
+  busy=false; $('grab').disabled=false;
+}
+function finale(){
+  finished=true; $('grab').disabled=true; $('title').textContent='Machine empty. Heart full.';
+  led('that was all of them. they were always yours.'); $('refill').hidden=false;
+}
+$('refill').addEventListener('click',()=>{ build(); led('refilled. go again.'); });
+
+/* ---------- controls ---------- */
+const toX=e=>clamp(e.clientX-glass.getBoundingClientRect().left,34,gw-28);
+let dragging=false;
+glass.addEventListener('pointerdown',e=>{ if(busy) return; dragging=true; try{ glass.setPointerCapture(e.pointerId); }catch(_){ } claw.tx=toX(e); });
+glass.addEventListener('pointermove',e=>{ if(dragging&&!busy) claw.tx=toX(e); });
+const endDrag=()=>{ dragging=false; }; glass.addEventListener('pointerup',endDrag); glass.addEventListener('pointercancel',endDrag);
+let hold=null;
+function nudge(dir){ if(!busy) claw.tx=clamp(claw.tx+dir*5,34,gw-28); }
+function press(btn,dir){
+  btn.addEventListener('pointerdown',e=>{ e.preventDefault(); clearInterval(hold); nudge(dir*3); hold=setInterval(()=>nudge(dir),16); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>clearInterval(hold)));
+  btn.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); nudge(dir*5); } });
+}
+press($('left'),-1); press($('right'),1);
+$('grab').addEventListener('click',grab);
+addEventListener('keydown',e=>{
+  if(!$('modal').hidden) return;
+  if(e.key==='ArrowLeft'){ nudge(-5); e.preventDefault(); } else if(e.key==='ArrowRight'){ nudge(5); e.preventDefault(); }
+  else if(e.key==='ArrowDown'){ grab(); e.preventDefault(); }
+});
+
+/* ---------- confetti ---------- */
+const fx=$('fx'), fc=fx.getContext('2d'); let bits=[], going=false, fd=1;
+function confetti(x,y,n){
+  fd=Math.min(2,devicePixelRatio||1); fx.width=innerWidth*fd; fx.height=innerHeight*fd;
+  const cols=['#FFD43B','#FFC21A','#FF5FA8','#FFFBEF','#00B8C4'];
+  for(let i=0;i<n;i++){ const a=Math.random()*6.283, v=4+Math.random()*13;
+    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,s:6+Math.random()*9,rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:1,h:Math.random()<.45,c:cols[(Math.random()*cols.length)|0]}); }
+  if(!going){ going=true; requestAnimationFrame(step); }
+}
+function step(){
+  fc.setTransform(fd,0,0,fd,0,0); fc.clearRect(0,0,innerWidth,innerHeight);
+  bits=bits.filter(b=>b.life>0&&b.y<innerHeight+30);
+  for(const b of bits){ b.vy+=.3; b.vx*=.985; b.x+=b.vx; b.y+=b.vy; b.rot+=b.vr; b.life-=.007;
+    fc.save(); fc.translate(b.x,b.y); fc.rotate(b.rot); fc.globalAlpha=Math.min(1,b.life*2); fc.fillStyle=b.c;
+    if(b.h){ const s=b.s*.8; fc.beginPath(); fc.moveTo(0,s*.75); fc.bezierCurveTo(-s*1.5,-s*.2,-s*.7,-s*1.25,0,-s*.45); fc.bezierCurveTo(s*.7,-s*1.25,s*1.5,-s*.2,0,s*.75); fc.fill(); }
+    else fc.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);
+    fc.restore(); }
+  if(bits.length) requestAnimationFrame(step); else{ going=false; fc.clearRect(0,0,innerWidth,innerHeight); }
+}
+
+addEventListener('resize',layout);
+gw=glass.clientWidth; gh=glass.clientHeight; build(); layout(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
